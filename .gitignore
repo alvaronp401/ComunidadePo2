@@ -1,0 +1,44 @@
+# IDE & Environment
+.idea/
+.vscode/
+*.swp
+*.iml
+.DS_Store
+.env
+
+# Backend (Java/Quarkus/Maven)
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.properties
+*.class
+*.jar
+*.war
+
+# Frontend (Node/React)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+
+# Python (License Server)
+python_license_server/__pycache__/
+python_license_server/*.pyc
+python_license_server/venv/
+python_license_server/.venv/
+python_license_server/__OLD_VERSION_BACKUP/
+
+# Logs
+*.log
+backend_logs.txt
+logs.txt
+crash_log.txt
+full_log.txt
+
+# Docker
+.docker/
+
+# User Data
+python_license_server/server_db.json

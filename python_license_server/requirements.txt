@@ -1,0 +1,5 @@
+flask
+requests
+PyJWT
+cryptography
+flask_cors

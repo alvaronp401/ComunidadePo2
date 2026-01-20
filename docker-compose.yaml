@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: refugio_db
+    environment:
+      POSTGRES_USER: refugio
+      POSTGRES_PASSWORD: refugio_password
+      POSTGRES_DB: refugio_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - refugio_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U refugio -d refugio_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:23.0.3
+    container_name: refugio_keycloak
+    command: start-dev
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8081:8080"
+    networks:
+      - refugio_network
+
+  backend:
+    image: maven:3.9-eclipse-temurin-21
+    container_name: refugio_backend
+    working_dir: /app
+    ports:
+      - "8080:8080"
+      - "5005:5005" # Debug port
+    volumes:
+      - ./backend:/app
+      - ~/.m2:/root/.m2 # Cache maven artifacts
+    command: mvn quarkus:dev -Dquarkus.http.host=0.0.0.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - refugio_network
+
+  license-server:
+    build: ./python_license_server
+    container_name: refugio_license
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./python_license_server/server_db.json:/app/server_db.json # Persistência do JSON
+    networks:
+      - refugio_network
+    restart: always
+
+networks:
+  refugio_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
